@@ -1,0 +1,45 @@
+import pandas as pd
+
+
+def describe_dataset(df: pd.DataFrame, top_n: int = 10) -> dict:
+    """
+    Gera um resumo inicial do dataset para análise exploratória.
+
+    O objetivo aqui e responder perguntas simples como:
+    - quantas linhas existem?
+    - quantos sensores existem?
+    - quantos valores faltantes existem?
+    - qual a proporção de falha?
+    - quais sensores parecem ter maior relação com falha?
+    """
+    total_linhas = len(df)
+    total_colunas = len(df.columns)
+    total_sensores = total_colunas - 3
+    faltantes = int(df.isna().sum().sum())
+
+    distribuicao = df["falha"].value_counts().sort_index()
+    percentual_falha = (distribuicao.get(1, 0) / total_linhas) * 100
+
+    # Calcula a correlacao absoluta entre cada sensor e a variavel falha.
+    # O valor absoluto é usado para mostrar a forca da relacao,
+    # independentemente de ser positiva ou negativa.
+    correlacoes = (
+        df.drop(columns=["timestamp", "target_iALL_PS"])
+        .corr(numeric_only=True)["falha"]
+        .drop(labels=["falha"])
+        .dropna()
+        .abs()
+        .sort_values(ascending=False)
+        .head(top_n)
+    )
+
+    return {
+        "total_linhas": total_linhas,
+        "total_colunas": total_colunas,
+        "total_sensores": total_sensores,
+        "faltantes": faltantes,
+        "normal": int(distribuicao.get(0, 0)),
+        "anormal": int(distribuicao.get(1, 0)),
+        "percentual_falha": percentual_falha,
+        "top_correlações": correlacoes,
+    }
