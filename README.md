@@ -1,19 +1,7 @@
-# Desafio de Predição de Falhas
+﻿# Desafio de Predição de Falhas
 
 
-Este projeto entrega uma solução final simples, organizada e fácil de explicar para prever falhas em um equipamento industrial a partir dos sensores da planta.
-
-
-
-A versão escolhida foi **regressão logística com preenchimento de valores faltantes pela mediana**, porque:
-
-
-
-- o target e binário: `NORMAL` ou `ANORMAL`
-
-- a regressão logística e mais adequada para classificação
-
-- entre as alternativas testadas, foi a que apresentou melhor equilíbrio entre interpretabilidade e desempenho
+Este projeto implementa um pipeline de classificação para prever falhas em um equipamento industrial a partir das leituras dos sensores da planta.
 
 
 
@@ -21,29 +9,63 @@ A versão escolhida foi **regressão logística com preenchimento de valores fal
 
 
 
-Prever se o equipamento estará em estado `NORMAL` ou `ANORMAL` com base nas leituras dos sensores.
+Prever se o equipamento está em estado `NORMAL` ou `ANORMAL` com base nas leituras dos sensores.
 
 
 
-## Ordem de leitura sugerida
+## Abordagem adotada
 
 
 
-- `step_00_config.py`: caminhos e configurações gerais
+A solução foi organizada em etapas modulares, com foco em:
 
-- `step_01_data_loading.py`: leitura do target e dos sensores
+- leitura e unificação dos dados
 
-- `step_02_analysis.py`: resumo do dataset e correlações
+- analise exploratória inicial
 
-- `step_03_preprocessing.py`: treino/teste e tratamento dos faltantes com mediana
+- pre-processamento dos sensores
 
-- `step_04_models.py`: regressão logística
+- treinamento de um modelo de regressão logística
 
-- `step_05_evaluation.py`: métricas e tabelas de avaliação
+- avaliação e geração de artefatos finais
 
-- `step_06_reporting.py`: salvamento de resultados e gráficos
 
-- `step_07_train_logistic_model.py`: fluxo principal do projeto
+
+O target original foi convertido para classificação binaria:
+
+- `NORMAL` = 0
+
+- `ANORMAL` = 1
+
+
+
+## Estrutura do projeto
+
+
+
+- `src/failure_prediction/step_00_config.py`: caminhos e configurações gerais
+
+- `src/failure_prediction/step_01_data_loading.py`: leitura do target e dos sensores
+
+- `src/failure_prediction/step_02_analysis.py`: resumo inicial do dataset e correlações com o target
+
+- `src/failure_prediction/step_03_preprocessing.py`: separação treino/teste e tratamento dos faltantes
+
+- `src/failure_prediction/step_04_models.py`: treinamento e predição com regressão logística
+
+- `src/failure_prediction/step_05_evaluation.py`: métricas, matriz de confusão e tabelas auxiliares
+
+- `src/failure_prediction/step_06_reporting.py`: salvamento de modelo, tabelas e gráficos
+
+- `src/step_07_train_logistic_model.py`: fluxo principal de execução
+
+- `notebooks/`: notebooks explicativos por etapa
+
+- `dados/`: arquivos de entrada
+
+- `resultados/`: artefatos de análise e avaliação
+
+- `models/`: modelo treinado salvo
 
 
 
@@ -51,112 +73,78 @@ Prever se o equipamento estará em estado `NORMAL` ou `ANORMAL` com base nas lei
 
 
 
-1. Lê o arquivo de target e os 52 sensores.
+1. Leitura do arquivo de target.
 
-2. Junta tudo pelo `timestamp`.
+2. Leitura dos arquivos de sensores.
 
-3. Converte o target em variável binaria:
+3. Juncao de tudo pelo `timestamp`.
 
-   - `NORMAL` = 0
+4. Conversão do target em variável binaria.
 
-   - `ANORMAL` = 1
+5. Analise exploratória inicial do dataset.
 
-4. Faz divisão estratificada entre treino e teste.
+6. Separação entre features, alvo e timestamps.
 
-5. Remove sensores totalmente vazios.
+7. Divisão estratificada entre treino e teste.
 
-6. Preenche os demais valores faltantes com a mediana calculada no treino.
+8. Remoção de sensores totalmente vazios.
 
-7. Treina a regressão logística com padronização dos sensores.
+9. Preenchimento dos valores faltantes com a mediana do treino.
 
-8. Avalia o modelo e salva tabelas e gráficos.
+10. Padronização dos sensores.
 
+11. Treinamento da regressão logística.
 
+12. Geração de previsões e métricas.
 
-## Resultados finais
+13. Salvamento do modelo, dos CSVs e dos gráficos finais.
 
 
 
-- acurácia: `0.9894`
+## Como executar
 
-- precisão: `0.9132`
 
-- recall: `0.9261`
 
-- F1-score: `0.9196`
+Instale as dependências:
 
-- ROC AUC: `0.9938`
 
 
+```bash
 
-## Como interpretar os resultados
+pip install -r requirements.txt
 
+```
 
 
-### Matriz de confusão
 
+Execute o pipeline principal:
 
 
-A matriz de confusão mostra quantas previsões caíram em cada caso:
 
+```bash
 
+python src/step_07_train_logistic_model.py
 
-- verdadeiro negativo: o modelo previu `NORMAL` e realmente era `NORMAL`
+```
 
-- falso positivo: o modelo previu `ANORMAL`, mas era `NORMAL`
 
-- falso negativo: o modelo previu `NORMAL`, mas era `ANORMAL`
 
-- verdadeiro positivo: o modelo previu `ANORMAL` e realmente era `ANORMAL`
+## Saídas geradas
 
 
 
-No seu resultado:
+Ao final da execução, o projeto gera:
 
+- arquivos tabulares em `resultados/`
 
+- gráficos em `resultados/`
 
-- verdadeiros negativos: `40912`
+- modelo treinado em `models/`
 
-- falsos positivos: `255`
 
-- falsos negativos: `214`
 
-- verdadeiros positivos: `2683`
+## Documentação complementar
 
 
 
-Em manutenção preditiva, o mais importante e reduzir **falsos negativos**, porque eles representam falhas reais que o modelo deixou passar.
-
-
-
-### Coeficientes
-
-
-
-Os coeficientes mostram quais sensores mais influenciam a decisão do modelo.
-
-
-
-- coeficiente positivo: empurra a previsão mais para `ANORMAL`
-
-- coeficiente negativo: empurra a previsão mais para `NORMAL`
-
-- quanto maior o valor absoluto, maior a influência
-
-
-
-### Predições
-
-
-
-O gráfico de predições mostra a distribuição dos scores previstos de falha.
-
-
-
-- se os scores das amostras `NORMAL` ficam mais perto de 0
-
-- e os scores das amostras `ANORMAL` ficam mais perto de 1
-
-
-
-Entao o modelo esta separando bem as classes.
+Os resultados, interpretações e observações analíticas estão descritos em `analise_e_resultados.md`.
