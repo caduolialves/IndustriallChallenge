@@ -1,6 +1,6 @@
 import pandas as pd
 
-from .step_00_config import DATA_DIR, SENSORS_DIR
+from failure_prediction.step_00_config import DATA_DIR, SENSORS_DIR
 
 
 def load_target() -> pd.DataFrame:

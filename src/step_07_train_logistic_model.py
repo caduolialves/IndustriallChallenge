@@ -1,4 +1,4 @@
-from failure_prediction.step_01_data_loading import build_dataset
+﻿from failure_prediction.step_01_data_loading import build_dataset
 from failure_prediction.step_02_analysis import describe_dataset
 from failure_prediction.step_03_preprocessing import clean_missing_values, split_features_target, train_test_split_data
 from failure_prediction.step_04_models import predict_logistic_regression, train_logistic_regression
@@ -35,7 +35,16 @@ def main() -> None:
     coefficients_df = build_coefficients_dataframe(feature_names, coefficients)
     predictions_df = build_predictions_dataframe(ts_test, y_test, y_score, y_pred)
 
-    save_logistic_results(summary, metrics, confusion_df, coefficients_df, predictions_df, sensores_removidos)
+    save_logistic_results(
+        model=model,
+        df=df,
+        summary=summary,
+        metrics=metrics,
+        confusion_df=confusion_df,
+        coefficients_df=coefficients_df,
+        predictions_df=predictions_df,
+        sensores_removidos=sensores_removidos,
+    )
     print_logistic_summary(summary, metrics, coefficients_df, sensores_removidos)
 
 
