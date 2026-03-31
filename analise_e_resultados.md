@@ -147,11 +147,15 @@ Como a base e desbalanceada, `accuracy` sozinha não seria suficiente. Por isso,
 
 
 
-## 6. Resultados do modelo final
+## 6. Apresentação resumida dos resultados
 
 
 
-Resultados obtidos com a regressão logística:
+O modelo final de regressão logística apresentou desempenho consistente mesmo em uma base desbalanceada, por isso a avaliação priorizou métricas que representam melhor a detecção da classe de falha.
+
+
+
+Métricas principais do modelo:
 
 - `accuracy`: `0,9894`
 
@@ -165,15 +169,31 @@ Resultados obtidos com a regressão logística:
 
 
 
-Leitura pratica dos resultados:
+Síntese dos resultados:
 
-- o modelo acertou muito no geral
+- `accuracy` alta mostra forte desempenho global, mas foi analisada com cautela por causa do desbalanceamento entre classes
 
-- quando previu falha, acertou na maior parte das vezes
+- `precision` acima de `91%` indica baixa proporção de alarmes falsos entre as falhas previstas
 
-- conseguiu encontrar a maior parte das falhas reais
+- `recall` acima de `92%` mostra que o modelo conseguiu identificar a maior parte das falhas reais
 
-- apresentou excelente capacidade de separação probabilística entre as classes
+- `f1-score` alto confirma bom equilíbrio entre detectar falhas e evitar alertas incorretos
+
+- `roc_auc` próximo de `1` reforça excelente capacidade de separar registros normais e anormais
+
+
+
+Principais insights derivados da análise:
+
+- a combinação de `precision` e `recall` mostra que o modelo não depende apenas de acertos na classe majoritária, mas também responde bem ao objetivo central de detectar falhas
+
+- a matriz de confusão confirma que os erros ficaram relativamente baixos tanto para falsos positivos quanto para falsos negativos
+
+- a análise exploratória mostrou que sensores como `TAG_iALL_PS_50` e `TAG_iALL_PS_12` possuem relação mais forte com o target, sugerindo maior relevância para o comportamento de falha
+
+- o tratamento dos valores faltantes foi essencial, pois a base apresentava volume relevante de ausências e um sensor totalmente vazio
+
+- o resultado final indica que uma abordagem simples e interpretável foi suficiente para gerar um modelo robusto para manutenção preditiva
 
 
 
@@ -321,22 +341,8 @@ Isso permite reutilizar o modelo depois sem repetir o treinamento completo.
 
 
 
-A solução final apresentou desempenho muito forte e manteve boa interpretabilidade.
+A solução final apresentou desempenho elevado e boa capacidade de generalização, com destaque para `precision`, `recall`, `f1-score` e `roc_auc`, métricas mais adequadas para avaliar a detecção de falhas em uma base desbalanceada.
 
 
 
-Pontos principais:
-
-- pipeline modular e fácil de explicar
-
-- tratamento consistente dos dados faltantes
-
-- desempenho elevado nas métricas principais
-
-- poucos falsos positivos e poucos falsos negativos
-
-- geração de gráficos e tabelas que facilitam a leitura dos resultados
-
-
-
-Em resumo, o projeto entrega uma solução simples, organizada e eficaz para o problema de predição de falhas.
+Em termos práticos, a análise indica que o modelo consegue identificar a maior parte das ocorrências anormais, mantendo baixo volume de alarmes incorretos. Além disso, os resultados mostram que um pipeline simples, bem estruturado e com tratamento adequado dos faltantes já foi suficiente para entregar uma solução eficaz, interpretável e útil para o contexto de manutenção preditiva.
